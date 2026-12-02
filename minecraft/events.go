@@ -101,9 +101,9 @@ func parseEvent(line string) (Event, bool) {
 	} else if serverReady(level, message) {
 		return Event{Type: EventServerReady, Timestamp: timestamp, Message: message}, true
 	} else if player, ok := playerJoined(level, message); ok {
-		return Event{Type: EventPlayerJoined, Timestamp: timestamp, Player: player, Message: message}, true
+		return Event{Type: EventPlayerJoined, Timestamp: timestamp, Player: player, Message: player + " joined the game"}, true
 	} else if player, ok := playerLeft(level, message); ok {
-		return Event{Type: EventPlayerLeft, Timestamp: timestamp, Player: player, Message: message}, true
+		return Event{Type: EventPlayerLeft, Timestamp: timestamp, Player: player, Message: player + " left the game"}, true
 	} else if player, chat, ok := playerChat(level, message); ok {
 		return Event{Type: EventPlayerChat, Timestamp: timestamp, Player: player, Message: chat}, true
 	}
@@ -147,14 +147,26 @@ func playerJoined(level, message string) (string, bool) {
 	if level != "INFO" {
 		return "", false
 	}
-	return playerName(message, " joined the game")
+
+	player, _, found := strings.Cut(message, "[")
+	if !found {
+		return "", false
+	}
+
+	return player, true
 }
 
 func playerLeft(level, message string) (string, bool) {
 	if level != "INFO" {
 		return "", false
 	}
-	return playerName(message, " left the game")
+
+	player, _, found := strings.Cut(message, " lost connection:")
+	if !found {
+		return "", false
+	}
+
+	return player, true
 }
 
 func playerChat(level, message string) (string, string, bool) {
@@ -173,12 +185,4 @@ func playerChat(level, message string) (string, string, bool) {
 	}
 
 	return player, chat, true
-}
-
-func playerName(message, suffix string) (string, bool) {
-	name, ok := strings.CutSuffix(message, suffix)
-	if !ok || name == "" || strings.ContainsAny(name, " <>") {
-		return "", false
-	}
-	return name, true
 }
