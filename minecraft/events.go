@@ -153,6 +153,10 @@ func playerJoined(level, message string) (string, bool) {
 		return "", false
 	}
 
+	if !strings.Contains(message, " logged in with entity id ") {
+		return "", false
+	}
+
 	return player, true
 }
 
