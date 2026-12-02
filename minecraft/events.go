@@ -37,10 +37,16 @@ const (
 	EventBackupFailed
 )
 
-var logPatterns = []*regexp.Regexp{
-	regexp.MustCompile(`^\[[^\]]+\]\s+\[([^\]]+)\]:\s*(.*)$`),
-	regexp.MustCompile(`^\[([^\]]+)\]:\s*(.*)$`),
-}
+var (
+	logPatterns = []*regexp.Regexp{
+		regexp.MustCompile(`^\[[^\]]+\]\s+\[([^\]]+)\]:\s*(.*)$`),
+		regexp.MustCompile(`^\[([^\]]+)\]:\s*(.*)$`),
+	}
+
+	chatRegex  = regexp.MustCompile(`^<([^>]+)> (.+)$`)
+	joinRegex  = regexp.MustCompile(`^([^[]+)\[[^]]+\] logged in with entity id \d+ at \(.*\)$`)
+	leaveRegex = regexp.MustCompile(`^([^ ]+) lost connection: .+$`)
+)
 
 func (et EventType) String() string {
 	switch et {
@@ -100,12 +106,12 @@ func parseEvent(line string) (Event, bool) {
 		return Event{Type: EventServerError, Timestamp: timestamp, Message: message}, true
 	} else if serverReady(level, message) {
 		return Event{Type: EventServerReady, Timestamp: timestamp, Message: message}, true
-	} else if player, ok := playerJoined(level, message); ok {
-		return Event{Type: EventPlayerJoined, Timestamp: timestamp, Player: player, Message: message}, true
-	} else if player, ok := playerLeft(level, message); ok {
-		return Event{Type: EventPlayerLeft, Timestamp: timestamp, Player: player, Message: message}, true
 	} else if player, chat, ok := playerChat(level, message); ok {
 		return Event{Type: EventPlayerChat, Timestamp: timestamp, Player: player, Message: chat}, true
+	} else if player, ok := playerJoined(level, message); ok {
+		return Event{Type: EventPlayerJoined, Timestamp: timestamp, Player: player, Message: player + " joined the game"}, true
+	} else if player, ok := playerLeft(level, message); ok {
+		return Event{Type: EventPlayerLeft, Timestamp: timestamp, Player: player, Message: player + " left the game"}, true
 	}
 	return Event{}, false
 }
@@ -147,14 +153,26 @@ func playerJoined(level, message string) (string, bool) {
 	if level != "INFO" {
 		return "", false
 	}
-	return playerName(message, " joined the game")
+
+	matches := joinRegex.FindStringSubmatch(message)
+	if len(matches) != 2 {
+		return "", false
+	}
+
+	return matches[1], true
 }
 
 func playerLeft(level, message string) (string, bool) {
 	if level != "INFO" {
 		return "", false
 	}
-	return playerName(message, " left the game")
+
+	matches := leaveRegex.FindStringSubmatch(message)
+	if len(matches) != 2 {
+		return "", false
+	}
+
+	return matches[1], true
 }
 
 func playerChat(level, message string) (string, string, bool) {
@@ -162,23 +180,12 @@ func playerChat(level, message string) (string, string, bool) {
 		return "", "", false
 	}
 
-	rest, ok := strings.CutPrefix(message, "<")
-	if !ok {
+	matches := chatRegex.FindStringSubmatch(message)
+	if len(matches) != 3 {
 		return "", "", false
 	}
-
-	player, chat, ok := strings.Cut(rest, "> ")
-	if !ok || player == "" || strings.ContainsAny(player, " <>") {
-		return "", "", false
-	}
+	player := matches[1]
+	chat := matches[2]
 
 	return player, chat, true
-}
-
-func playerName(message, suffix string) (string, bool) {
-	name, ok := strings.CutSuffix(message, suffix)
-	if !ok || name == "" || strings.ContainsAny(name, " <>") {
-		return "", false
-	}
-	return name, true
 }

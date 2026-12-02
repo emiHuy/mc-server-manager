@@ -265,27 +265,27 @@ func TestReadConsolePlayers(t *testing.T) {
 	}{
 		{
 			name:  "two joins are listed sorted",
-			lines: []string{infoLine("Steve joined the game"), infoLine("Alex joined the game")},
+			lines: []string{infoLine("Steve[ip] logged in with entity id 123 at ()"), infoLine("Alex[ip] logged in with entity id 123 at ()")},
 			want:  []string{"Alex", "Steve"},
 		},
 		{
 			name:  "join then leave",
-			lines: []string{infoLine("Steve joined the game"), infoLine("Steve left the game")},
+			lines: []string{infoLine("Steve[ip] logged in with entity id 123 at ()"), infoLine("Steve lost connection: Disconnected")},
 			want:  []string{},
 		},
 		{
 			name:  "duplicate join keeps one entry",
-			lines: []string{infoLine("Steve joined the game"), infoLine("Steve joined the game")},
+			lines: []string{infoLine("Steve[ip] logged in with entity id 123 at ()"), infoLine("Steve[ip] logged in with entity id 123 at ()")},
 			want:  []string{"Steve"},
 		},
 		{
 			name:  "chat imitating a join adds nobody",
-			lines: []string{infoLine("<Steve> Alex joined the game")},
+			lines: []string{infoLine("<Steve> Alex[ip] logged in with entity id 123 at ()")},
 			want:  []string{},
 		},
 		{
 			name:  "chat imitating a leave removes nobody",
-			lines: []string{infoLine("Alex joined the game"), infoLine("<Steve> Alex left the game")},
+			lines: []string{infoLine("Alex[ip] logged in with entity id 123 at ()"), infoLine("<Steve> Alex lost connection: Disconnected")},
 			want:  []string{"Alex"},
 		},
 	}
@@ -306,9 +306,9 @@ func TestReadConsolePublishesPlayerEvents(t *testing.T) {
 
 	runReadConsole(
 		t, inst,
-		infoLine("Steve joined the game"),
+		infoLine("Steve[ip] logged in with entity id 123 at ()"),
 		infoLine("<Steve> hi"),
-		infoLine("Steve left the game"),
+		infoLine("Steve lost connection: Disconnected"),
 	)
 
 	for _, want := range []EventType{EventPlayerJoined, EventPlayerChat, EventPlayerLeft} {
