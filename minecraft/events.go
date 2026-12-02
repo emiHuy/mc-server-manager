@@ -1,6 +1,7 @@
 package minecraft
 
 import (
+	"regexp"
 	"strings"
 	"time"
 )
@@ -35,6 +36,8 @@ const (
 	EventBackupCompleted
 	EventBackupFailed
 )
+
+var logRe = regexp.MustCompile(`^\[[^\]]+\]\s+\[([^\]]+)\]:\s+(.*)$`)
 
 func (et EventType) String() string {
 	switch et {
@@ -105,23 +108,22 @@ func parseEvent(line string) (Event, bool) {
 }
 
 func parseLine(line string) (level, message string, ok bool) {
-	if !strings.HasPrefix(line, "[") {
+	matches := logRe.FindStringSubmatch(line)
+	if matches == nil {
 		return "", "", false
 	}
 
-	slash := strings.Index(line, "/")
-	if slash == -1 {
-		return "", "", false
-	}
+	header := matches[1]
+	message = matches[2]
 
-	end := strings.Index(line[slash:], "]")
-	if end == -1 {
-		return "", "", false
-	}
-
-	level = line[slash+1 : slash+end]
-	message, ok = strings.CutPrefix(line[slash+end+1:], ": ")
-	if !ok {
+	switch {
+	case strings.Contains(header, "INFO"):
+		level = "INFO"
+	case strings.Contains(header, "WARN"):
+		level = "WARN"
+	case strings.Contains(header, "ERROR"):
+		level = "ERROR"
+	default:
 		return "", "", false
 	}
 

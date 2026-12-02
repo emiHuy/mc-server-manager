@@ -18,6 +18,7 @@ func TestParseLine(t *testing.T) {
 		{"warn", "[12:00:00] [Server thread/WARN]: careful", "WARN", "careful", true},
 		{"error", "[12:00:00] [Server thread/ERROR]: boom", "ERROR", "boom", true},
 		{"slash and bracket in message", "[12:00:00] [Server thread/INFO]: a/b]c", "INFO", "a/b]c", true},
+		{"different header format", "[12:00:00] [ERROR]: boom", "ERROR", "boom", true},
 		{"empty message", "[12:00:00] [Server thread/INFO]: ", "INFO", "", true},
 		{"no leading bracket", "Steve joined the game", "", "", false},
 		{"no slash", "[12:00:00] hello", "", "", false},
