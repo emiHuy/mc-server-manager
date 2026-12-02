@@ -37,7 +37,10 @@ const (
 	EventBackupFailed
 )
 
-var logRe = regexp.MustCompile(`^\[[^\]]+\]\s+\[([^\]]+)\]:\s+(.*)$`)
+var logPatterns = []*regexp.Regexp{
+	regexp.MustCompile(`^\[[^\]]+\]\s+\[([^\]]+)\]:\s*(.*)$`),
+	regexp.MustCompile(`^\[([^\]]+)\]:\s*(.*)$`),
+}
 
 func (et EventType) String() string {
 	switch et {
@@ -108,13 +111,10 @@ func parseEvent(line string) (Event, bool) {
 }
 
 func parseLine(line string) (level, message string, ok bool) {
-	matches := logRe.FindStringSubmatch(line)
-	if matches == nil {
+	header, message, ok := parseHeaderAndMessage(line)
+	if !ok {
 		return "", "", false
 	}
-
-	header := matches[1]
-	message = matches[2]
 
 	switch {
 	case strings.Contains(header, "INFO"):
@@ -128,6 +128,15 @@ func parseLine(line string) (level, message string, ok bool) {
 	}
 
 	return level, message, true
+}
+
+func parseHeaderAndMessage(line string) (header, message string, ok bool) {
+	for _, re := range logPatterns {
+		if m := re.FindStringSubmatch(line); m != nil {
+			return m[1], m[2], true
+		}
+	}
+	return "", "", false
 }
 
 func serverReady(level, message string) bool {
