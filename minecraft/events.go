@@ -1,6 +1,7 @@
 package minecraft
 
 import (
+	"regexp"
 	"strings"
 	"time"
 )
@@ -35,6 +36,11 @@ const (
 	EventBackupCompleted
 	EventBackupFailed
 )
+
+var logPatterns = []*regexp.Regexp{
+	regexp.MustCompile(`^\[[^\]]+\]\s+\[([^\]]+)\]:\s*(.*)$`),
+	regexp.MustCompile(`^\[([^\]]+)\]:\s*(.*)$`),
+}
 
 func (et EventType) String() string {
 	switch et {
@@ -105,27 +111,32 @@ func parseEvent(line string) (Event, bool) {
 }
 
 func parseLine(line string) (level, message string, ok bool) {
-	if !strings.HasPrefix(line, "[") {
-		return "", "", false
-	}
-
-	slash := strings.Index(line, "/")
-	if slash == -1 {
-		return "", "", false
-	}
-
-	end := strings.Index(line[slash:], "]")
-	if end == -1 {
-		return "", "", false
-	}
-
-	level = line[slash+1 : slash+end]
-	message, ok = strings.CutPrefix(line[slash+end+1:], ": ")
+	header, message, ok := parseHeaderAndMessage(line)
 	if !ok {
 		return "", "", false
 	}
 
+	switch {
+	case strings.Contains(header, "INFO"):
+		level = "INFO"
+	case strings.Contains(header, "WARN"):
+		level = "WARN"
+	case strings.Contains(header, "ERROR"):
+		level = "ERROR"
+	default:
+		return "", "", false
+	}
+
 	return level, message, true
+}
+
+func parseHeaderAndMessage(line string) (header, message string, ok bool) {
+	for _, re := range logPatterns {
+		if m := re.FindStringSubmatch(line); m != nil {
+			return m[1], m[2], true
+		}
+	}
+	return "", "", false
 }
 
 func serverReady(level, message string) bool {
