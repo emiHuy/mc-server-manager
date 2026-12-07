@@ -5,9 +5,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/emiHuy/mc-server-manager/backup"
 	"github.com/emiHuy/mc-server-manager/internal/apitypes"
-	"github.com/emiHuy/mc-server-manager/minecraft"
+	"github.com/emiHuy/mc-server-manager/internal/backup"
+	"github.com/emiHuy/mc-server-manager/internal/minecraft"
 )
 
 func newMetricsResponse(m minecraft.Metrics) apitypes.MetricsResponse {

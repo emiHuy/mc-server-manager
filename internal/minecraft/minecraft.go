@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/emiHuy/mc-server-manager/config"
+	"github.com/emiHuy/mc-server-manager/internal/config"
 	"github.com/emiHuy/mc-server-manager/internal/fanout"
 	"github.com/emiHuy/mc-server-manager/internal/portcheck"
 	"github.com/emiHuy/mc-server-manager/internal/sysmetrics"

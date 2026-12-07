@@ -44,18 +44,18 @@ flowchart LR
 
 | Package | Role |
 |---|---|
-| `main` (repo root) | Entry point and wiring. Loads config, works out the API listen address, creates the `Instance`, the backup scheduler, and the API server, optionally autostarts Minecraft, and handles graceful shutdown on SIGINT/SIGTERM. Also implements `./mc-server-manager token`. |
-| `config` | Loads and validates `config/config.toml`, applies defaults. |
-| `minecraft` | Owns the Java process. State machine, console commands, event parsing, players, metrics, crash restarts, pre-start checks, and PID file tracking, with per-OS process settings. |
-| `backup` | Manages world backups, including scheduled automatic ones. |
-| `api` | HTTP server: routes and handlers, bearer-token auth, SSE streaming, error responses. Embeds the web dashboard (`static/`) and the OpenAPI spec and interactive docs (`docs/`). |
+| `cmd/mc-server-manager` | Entry point and wiring. Loads config, works out the API listen address, creates the `Instance`, the backup scheduler, and the API server, optionally autostarts Minecraft, and handles graceful shutdown on SIGINT/SIGTERM. Also implements `./mc-server-manager token`. |
 | `cmd/mcsm` | The CLI. A plain HTTP client of the API. |
-| `internal/fanout` | Generic publish/subscribe hub with a ring buffer of history, used by console, events, and metrics. |
-| `internal/sysmetrics` | CPU, memory, and disk sampling. |
+| `internal/api` | HTTP server: routes and handlers, bearer-token auth, SSE streaming, error responses. Embeds the web dashboard (`static/`) and the OpenAPI spec and interactive docs (`docs/`). |
 | `internal/apitypes` | Request and response types shared by the API and the CLI. |
+| `internal/backup` | Manages world backups, including scheduled automatic ones. |
+| `internal/config` | Loads and validates `config/config.toml`, applies defaults. |
+| `internal/fanout` | Generic publish/subscribe hub with a ring buffer of history, used by console, events, and metrics. |
+| `internal/minecraft` | Owns the Java process. State machine, console commands, event parsing, players, metrics, crash restarts, pre-start checks, and PID file tracking, with per-OS process settings. |
 | `internal/pidfile` | Reading and writing PID files. |
 | `internal/portcheck` | Checking whether a TCP port is free. |
 | `internal/proc` | Process helpers. |
+| `internal/sysmetrics` | CPU, memory, and disk sampling. |
 
 ## The server process (`minecraft.Instance`)
 

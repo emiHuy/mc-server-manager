@@ -1,5 +1,16 @@
 # CLI
 
+## Building
+From the project root:
+```
+go build ./cmd/mcsm
+```
+
+## Running
+```
+./mcsm
+```
+
 ## Command List
 
 ```

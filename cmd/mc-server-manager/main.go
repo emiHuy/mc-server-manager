@@ -12,10 +12,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/emiHuy/mc-server-manager/api"
-	"github.com/emiHuy/mc-server-manager/backup"
-	"github.com/emiHuy/mc-server-manager/config"
-	"github.com/emiHuy/mc-server-manager/minecraft"
+	"github.com/emiHuy/mc-server-manager/internal/api"
+	"github.com/emiHuy/mc-server-manager/internal/backup"
+	"github.com/emiHuy/mc-server-manager/internal/config"
+	"github.com/emiHuy/mc-server-manager/internal/minecraft"
 )
 
 const (

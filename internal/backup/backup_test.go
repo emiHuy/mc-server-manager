@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/emiHuy/mc-server-manager/config"
+	"github.com/emiHuy/mc-server-manager/internal/config"
 	"github.com/emiHuy/mc-server-manager/internal/fanout"
-	"github.com/emiHuy/mc-server-manager/minecraft"
+	"github.com/emiHuy/mc-server-manager/internal/minecraft"
 	"github.com/stretchr/testify/require"
 )
 

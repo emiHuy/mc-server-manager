@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/emiHuy/mc-server-manager/backup"
+	"github.com/emiHuy/mc-server-manager/internal/backup"
 	"github.com/stretchr/testify/require"
 )
 

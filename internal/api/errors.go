@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/emiHuy/mc-server-manager/backup"
-	"github.com/emiHuy/mc-server-manager/minecraft"
+	"github.com/emiHuy/mc-server-manager/internal/backup"
+	"github.com/emiHuy/mc-server-manager/internal/minecraft"
 )
 
 var (

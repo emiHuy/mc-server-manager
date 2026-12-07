@@ -26,10 +26,10 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          files=$(gofmt -l config minecraft main.go)
-          if [ -n "$files" ]; then
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
             echo "These files need gofmt:"
-            echo "$files"
+            echo "$unformatted"
             exit 1
           fi
 

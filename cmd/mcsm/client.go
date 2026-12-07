@@ -72,6 +72,19 @@ func (c *client) do(ctx context.Context, method, path string, body, out any) err
 	return json.UnmarshalRead(resp.Body, out)
 }
 
+// action POSTs to /api/server/<name> and prints the resulting state.
+func (c *client) action(ctx context.Context, name string, timeout time.Duration) error {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	var res apitypes.StateResponse
+	if err := c.do(ctx, http.MethodPost, "/api/server/"+name, nil, &res); err != nil {
+		return err
+	}
+	fmt.Println(res.State)
+	return nil
+}
+
 func (c *client) status(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, quickTimeout)
 	defer cancel()
@@ -174,19 +187,6 @@ func (c *client) waitRunning(ctx context.Context) error {
 			return fmt.Errorf("server is %s", s.State)
 		}
 	}
-}
-
-// action POSTs to /api/server/<name> and prints the resulting state.
-func (c *client) action(ctx context.Context, name string, timeout time.Duration) error {
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-
-	var res apitypes.StateResponse
-	if err := c.do(ctx, http.MethodPost, "/api/server/"+name, nil, &res); err != nil {
-		return err
-	}
-	fmt.Println(res.State)
-	return nil
 }
 
 func (c *client) command(ctx context.Context, text string) error {
