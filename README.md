@@ -24,15 +24,14 @@ mc-server-manager is a lightweight manager for a self-hosted Minecraft server. I
 - Windows or Linux
 
 ## Quick Start
-
 1. Build the manager and the CLI:
    ```
-   go build
-   go build -o mcsm ./cmd/mcsm
+   go build ./cmd/mc-server-manager
    ```
 2. Copy `config/config.example.toml` to `config/config.toml` and set at least the required fields. See [Configuration](docs/configuration.md) for more details.
-3. Run it from the project's root folder:
-   ```
+3. Run the manager:
+   ```bash
+   # Note: Windows executables use the .exe extension.
    ./mc-server-manager
    ```
 4. Manage the server through the dashboard, the CLI, or the HTTP API. See [Usage](#usage) below.
@@ -44,7 +43,7 @@ Press Ctrl+C to stop. The manager asks the server to save and exit. A second Ctr
 The manager serves everything on the address set by `api.host` and `api.port` in your config. There are three ways to use it:
 
 - **Dashboard:** a web UI for status, console, players, and controls. Open `/dashboard` on the manager's address in a browser.
-- **CLI (`mcsm`):** control the server from a terminal. Run `mcsm help` for all commands. Point it at the manager with `--addr` or the `MCSM_ADDR` environment variable, and give it your token with `MCSM_TOKEN`. See [CLI](docs/cli.md) for more details.
+- **CLI (`mcsm`):** control the server from a terminal. See [CLI](docs/cli.md) for build instructions documentation. Run `mcsm help` for all commands. Point it at the manager with `--addr` or the `MCSM_ADDR` environment variable, and give it your token with `MCSM_TOKEN`.
 - **HTTP API:** for scripts and other tools. Interactive docs are at `/docs` on the manager's address.
 
 ## Remote access

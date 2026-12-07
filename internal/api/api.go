@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/emiHuy/mc-server-manager/backup"
-	"github.com/emiHuy/mc-server-manager/config"
-	"github.com/emiHuy/mc-server-manager/minecraft"
+	"github.com/emiHuy/mc-server-manager/internal/backup"
+	"github.com/emiHuy/mc-server-manager/internal/config"
+	"github.com/emiHuy/mc-server-manager/internal/minecraft"
 )
 
 const readHeaderTimeout = 5 * time.Second

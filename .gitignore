@@ -1,7 +1,10 @@
 config.toml
 
-mc-server-manager.exe
-mcsm.exe
+bin/
+mc-server-manager*
+mcsm*
+
+!cmd/mc-server-manager
 
 backups/
 mcsm.pid

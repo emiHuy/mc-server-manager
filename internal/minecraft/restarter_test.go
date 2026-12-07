@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/emiHuy/mc-server-manager/config"
+	"github.com/emiHuy/mc-server-manager/internal/config"
 	"github.com/stretchr/testify/require"
 )
 

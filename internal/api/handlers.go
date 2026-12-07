@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/emiHuy/mc-server-manager/internal/apitypes"
-	"github.com/emiHuy/mc-server-manager/minecraft"
+	"github.com/emiHuy/mc-server-manager/internal/minecraft"
 )
 
 const (

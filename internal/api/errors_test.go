@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/emiHuy/mc-server-manager/backup"
-	"github.com/emiHuy/mc-server-manager/minecraft"
+	"github.com/emiHuy/mc-server-manager/internal/backup"
+	"github.com/emiHuy/mc-server-manager/internal/minecraft"
 	"github.com/stretchr/testify/require"
 )
 
